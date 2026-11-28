@@ -234,11 +234,21 @@ function gerarProgramacao() {
     });
 }
 
+
 // ==========================================
 // 7. CONSULTA REAL DOS MINICURSOS
 // ==========================================
 
 let consultaEmAndamento = false;
+
+function bloquearBotao(botao, texto) {
+
+    botao.disabled = true;
+    botao.textContent = texto;
+    botao.style.opacity = '0.6';
+    botao.style.cursor = 'not-allowed';
+    botao.onclick = null;
+}
 
 async function atualizarMinicursos() {
 
@@ -257,14 +267,17 @@ async function atualizarMinicursos() {
         }
 
         minicursos.forEach(elementos => {
+
             elementos.vagas.textContent =
                 'Vagas indisponíveis';
 
             elementos.status.textContent =
                 'Informações não encontradas.';
 
-            elementos.botao.textContent =
-                'Indisponível';
+            bloquearBotao(
+                elementos.botao,
+                'Indisponível'
+            );
         });
 
         dados.forEach(curso => {
@@ -277,8 +290,6 @@ async function atualizarMinicursos() {
             elementos.vagas.textContent =
                 `${curso.vagas_disponiveis} de ` +
                 `${curso.total_vagas} vagas disponíveis`;
-
-            elementos.botao.disabled = true;
 
             const abertura = curso.inicio_inscricoes
                 ? new Date(curso.inicio_inscricoes)
@@ -294,8 +305,10 @@ async function atualizarMinicursos() {
                     formatarData(curso.inicio_inscricoes) +
                     '.';
 
-                elementos.botao.textContent =
-                    'Inscrições em breve';
+                bloquearBotao(
+                    elementos.botao,
+                    'Inscrições em breve'
+                );
 
             } else if (
                 curso.vagas_disponiveis <= 0
@@ -304,8 +317,10 @@ async function atualizarMinicursos() {
                 elementos.status.textContent =
                     'Todas as vagas foram preenchidas.';
 
-                elementos.botao.textContent =
-                    'Vagas esgotadas';
+                bloquearBotao(
+                    elementos.botao,
+                    'Vagas esgotadas'
+                );
 
             } else if (
                 curso.inscricoes_abertas !== true
@@ -314,16 +329,54 @@ async function atualizarMinicursos() {
                 elementos.status.textContent =
                     'Inscrições indisponíveis no momento.';
 
-                elementos.botao.textContent =
-                    'Inscrições fechadas';
+                bloquearBotao(
+                    elementos.botao,
+                    'Inscrições fechadas'
+                );
+
+            } else if (!INSCRICOES_LIBERADAS) {
+
+                elementos.status.textContent =
+                    'Sistema de inscrições em implantação.';
+
+                bloquearBotao(
+                    elementos.botao,
+                    'Inscrições em breve'
+                );
+
+            } else if (!curso.id) {
+
+                elementos.status.textContent =
+                    'Atividade indisponível no momento.';
+
+                bloquearBotao(
+                    elementos.botao,
+                    'Indisponível'
+                );
 
             } else {
 
                 elementos.status.textContent =
-                    'Período de inscrições iniciado.';
+                    'Inscrições abertas!';
+
+                elementos.botao.disabled = false;
 
                 elementos.botao.textContent =
-                    'Inscrição em implantação';
+                    'Realizar inscrição';
+
+                elementos.botao.style.opacity = '1';
+
+                elementos.botao.style.cursor = 'pointer';
+
+                elementos.botao.onclick = () => {
+
+                    abrirInscricao({
+                        id: curso.id,
+                        nome: curso.nome,
+                        codigo: curso.codigo,
+                        tipo: 'minicurso'
+                    });
+                };
             }
         });
 
@@ -347,10 +400,10 @@ async function atualizarMinicursos() {
             elementos.status.textContent =
                 'Não foi possível consultar as informações.';
 
-            elementos.botao.disabled = true;
-
-            elementos.botao.textContent =
-                'Tente novamente mais tarde';
+            bloquearBotao(
+                elementos.botao,
+                'Tente novamente mais tarde'
+            );
         });
 
     } finally {
