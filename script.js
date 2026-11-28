@@ -1,6 +1,6 @@
 
 // JORNADA IFAP 2026
-// Etapa 13B.08.08E - Listagem dinamica das defesas
+// Etapa 13B.08.11E - Frontend oficial
 
 const SUPABASE_URL =
     'https://sonsttwpgcuortznddfe.supabase.co';
@@ -305,14 +305,7 @@ async function atualizarMinicursos() {
                 ? new Date(curso.inicio_inscricoes)
                 : null;
 
-            if (MODO_TESTE && curso.id && Number(curso.vagas_disponiveis) > 0) {
-                elementos.status.textContent = 'Modo de teste — inscrição restrita.';
-                elementos.botao.disabled = false;
-                elementos.botao.textContent = 'Testar inscrição';
-                elementos.botao.style.opacity = '1';
-                elementos.botao.style.cursor = 'pointer';
-                elementos.botao.onclick = () => abrirInscricao({id: curso.id, nome: curso.nome, codigo: curso.codigo, tipo: 'minicurso'});
-            } else if (
+            if (
                 abertura &&
                 Date.now() < abertura.getTime()
             ) {
@@ -467,11 +460,7 @@ function criarDefesa(d) {
     botao.style.marginTop = '10px';
     const abertura = d.inicio_inscricoes ? new Date(d.inicio_inscricoes) : null;
 
-    if (MODO_TESTE && d.id && Number(d.vagas_disponiveis) > 0) {
-        status.textContent = 'Modo de teste — inscrição restrita.';
-        botao.textContent = 'Testar inscrição como ouvinte';
-        botao.onclick = () => abrirInscricao({id: d.id, nome: `Defesa de TCC — ${d.alunos}: ${d.tema}`, tipo: 'defesa'});
-    } else if (abertura && Date.now() < abertura.getTime()) {
+    if (abertura && Date.now() < abertura.getTime()) {
         status.textContent = 'Inscrições a partir de ' + formatarData(d.inicio_inscricoes) + '.';
         bloquearBotao(botao, 'Inscrições em breve');
     } else if (Number(d.vagas_disponiveis) <= 0) {
@@ -537,13 +526,8 @@ const clienteSupabase = window.supabase.createClient(
     }
 );
 
-// Bloqueio temporario para implantacao
-const MODO_TESTE = new URLSearchParams(window.location.search).get('teste') === '1';
-const INSCRICOES_LIBERADAS = MODO_TESTE;
-const EMAILS_TESTE = new Set([
-    'ederson.mcp33@gmail.com',
-    'ederson.mcp2@gmail.com'
-]);
+// Inscricoes oficiais: abertura controlada pelo Supabase
+const INSCRICOES_LIBERADAS = true;
 
 let atividadeSelecionada = null;
 let dadosParticipante = null;
@@ -578,7 +562,7 @@ function abrirInscricao(atividade) {
     form.reset();
 
     campo('atividade').textContent =
-        (MODO_TESTE ? 'TESTE — ' : '') + atividade.nome;
+        atividade.nome;
 
     mostrarMensagem('');
     mostrarEtapa('dados');
@@ -633,10 +617,6 @@ form.addEventListener('submit', async e => {
         ciencia: campo('ciencia').checked
     };
 
-    if (MODO_TESTE && !EMAILS_TESTE.has(dadosParticipante.email)) {
-        mostrarMensagem('E-mail não autorizado para este teste.', true);
-        return;
-    }
 
     if (dadosParticipante.nome.length < 3 ||
         !dadosParticipante.telefone) {
