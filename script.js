@@ -359,19 +359,342 @@ async function atualizarMinicursos() {
     }
 }
 
+
 // ==========================================
-// 8. PROTECAO DO FORMULARIO DEMONSTRATIVO
+// 8. AUTENTICACAO E REGISTRO DE INSCRICOES
 // ==========================================
 
-document.querySelector('#fechar').onclick =
-    () => modal.close();
+const clienteSupabase = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY,
+    {
+        auth: {
+            persistSession: false,
+            autoRefreshToken: false,
+            detectSessionInUrl: false
+        }
+    }
+);
 
-form.addEventListener('submit', e => {
+// Bloqueio temporario para implantacao
+const INSCRICOES_LIBERADAS = false;
+
+let atividadeSelecionada = null;
+let dadosParticipante = null;
+let operacaoEmAndamento = false;
+
+const campo = id => document.getElementById(id);
+
+function mostrarMensagem(mensagem, erro = false) {
+
+    campo('resultado').textContent = mensagem;
+
+    campo('resultado').style.color =
+        erro ? '#b91c1c' : '#166534';
+}
+
+function mostrarEtapa(etapa) {
+
+    ['dados', 'otp', 'sucesso'].forEach(nome => {
+
+        campo(`etapa-${nome}`).hidden =
+            nome !== etapa;
+    });
+}
+
+function abrirInscricao(atividade) {
+
+    if (!INSCRICOES_LIBERADAS) return;
+
+    atividadeSelecionada = atividade;
+    dadosParticipante = null;
+
+    form.reset();
+
+    campo('atividade').textContent =
+        atividade.nome;
+
+    mostrarMensagem('');
+    mostrarEtapa('dados');
+
+    modal.showModal();
+}
+
+function bloquearFormulario(bloquear) {
+
+    operacaoEmAndamento = bloquear;
+
+    form.querySelectorAll('button').forEach(botao => {
+        botao.disabled = bloquear;
+    });
+}
+
+async function enviarCodigo(email) {
+
+    const { error } =
+        await clienteSupabase.auth.signInWithOtp({
+            email: email,
+            options: {
+                shouldCreateUser: true
+            }
+        });
+
+    if (error) throw error;
+}
+
+// ==========================================
+// 8.1 ENVIO DO CODIGO OTP
+// ==========================================
+
+form.addEventListener('submit', async e => {
 
     e.preventDefault();
 
-    document.querySelector('#resultado').textContent =
-        'O sistema de inscrições está em implantação.';
+    if (!INSCRICOES_LIBERADAS ||
+        operacaoEmAndamento ||
+        !atividadeSelecionada) return;
+
+    if (campo('etapa-dados').hidden) return;
+
+    if (!form.reportValidity()) return;
+
+    dadosParticipante = {
+        nome: campo('nome').value.trim(),
+        email: campo('email').value.trim().toLowerCase(),
+        telefone: campo('telefone').value.trim(),
+        instituicao: campo('instituicao').value.trim(),
+        perfil: campo('perfil').value,
+        ciencia: campo('ciencia').checked
+    };
+
+    if (dadosParticipante.nome.length < 3 ||
+        !dadosParticipante.telefone) {
+
+        mostrarMensagem(
+            'Verifique o nome completo e o telefone.',
+            true
+        );
+
+        return;
+    }
+
+    bloquearFormulario(true);
+
+    mostrarMensagem('Enviando código de confirmação...');
+
+    try {
+
+        await enviarCodigo(dadosParticipante.email);
+
+        campo('email-confirmacao').textContent =
+            dadosParticipante.email;
+
+        mostrarEtapa('otp');
+
+        mostrarMensagem(
+            'Código enviado. Verifique sua caixa de entrada e spam.'
+        );
+
+        campo('codigo-otp').focus();
+
+    } catch (erro) {
+
+        mostrarMensagem(
+            'Não foi possível enviar o código. ' +
+            'Aguarde alguns instantes e tente novamente.',
+            true
+        );
+
+    } finally {
+
+        bloquearFormulario(false);
+    }
+});
+
+// ==========================================
+// 8.2 VALIDACAO DO OTP E INSCRICAO
+// ==========================================
+
+campo('confirmar-inscricao').onclick = async () => {
+
+    if (!INSCRICOES_LIBERADAS ||
+        operacaoEmAndamento ||
+        !dadosParticipante ||
+        !atividadeSelecionada) return;
+
+    const codigo = campo('codigo-otp').value.trim();
+
+    if (!/^\d+$/.test(codigo)) {
+
+        mostrarMensagem(
+            'Informe o código recebido por e-mail.',
+            true
+        );
+
+        return;
+    }
+
+    bloquearFormulario(true);
+
+    mostrarMensagem('Validando código...');
+
+    try {
+
+        const { data: autenticacao, error: erroAuth } =
+            await clienteSupabase.auth.verifyOtp({
+                email: dadosParticipante.email,
+                token: codigo,
+                type: 'email'
+            });
+
+        if (erroAuth || !autenticacao.session) {
+
+            throw new Error(
+                'Código inválido ou expirado. Solicite um novo código.'
+            );
+        }
+
+        mostrarMensagem('Registrando inscrição...');
+
+        const { data, error } =
+            await clienteSupabase.rpc(
+                'registrar_inscricao',
+                {
+                    p_nome_completo: dadosParticipante.nome,
+                    p_telefone: dadosParticipante.telefone,
+                    p_instituicao: dadosParticipante.instituicao,
+                    p_perfil: dadosParticipante.perfil,
+                    p_ciencia_privacidade: dadosParticipante.ciencia,
+
+                    p_atividades:
+                        atividadeSelecionada.tipo === 'minicurso'
+                        ? [atividadeSelecionada.id]
+                        : [],
+
+                    p_defesas:
+                        atividadeSelecionada.tipo === 'defesa'
+                        ? [atividadeSelecionada.id]
+                        : []
+                }
+            );
+
+        if (error) throw error;
+
+        if (!data || data.sucesso !== true) {
+
+            throw new Error(
+                'Não foi possível confirmar a inscrição.'
+            );
+        }
+
+        campo('etapa-sucesso').querySelector('h3').textContent =
+            data.novas_inscricoes > 0
+            ? 'Inscrição confirmada!'
+            : 'Nenhuma nova inscrição';
+
+        campo('mensagem-sucesso').textContent =
+            data.mensagem;
+
+        mostrarEtapa('sucesso');
+
+        mostrarMensagem('');
+
+        await atualizarMinicursos();
+
+    } catch (erro) {
+
+        mostrarMensagem(
+            erro.message || 'Erro ao registrar inscrição.',
+            true
+        );
+
+    } finally {
+
+        await clienteSupabase.auth.signOut({
+            scope: 'local'
+        }).catch(() => {});
+
+        campo('codigo-otp').value = '';
+
+        bloquearFormulario(false);
+    }
+};
+
+// ==========================================
+// 8.3 REENVIO DO CODIGO
+// ==========================================
+
+campo('reenviar-otp').onclick = async () => {
+
+    if (!INSCRICOES_LIBERADAS ||
+        operacaoEmAndamento ||
+        !dadosParticipante) return;
+
+    bloquearFormulario(true);
+
+    try {
+
+        await enviarCodigo(dadosParticipante.email);
+
+        campo('codigo-otp').value = '';
+
+        mostrarMensagem(
+            'Um novo código foi enviado para seu e-mail.'
+        );
+
+    } catch (erro) {
+
+        mostrarMensagem(
+            'Aguarde alguns instantes antes de solicitar outro código.',
+            true
+        );
+
+    } finally {
+
+        bloquearFormulario(false);
+    }
+};
+
+// ==========================================
+// 8.4 NAVEGACAO DO FORMULARIO
+// ==========================================
+
+campo('voltar-dados').onclick = () => {
+
+    if (operacaoEmAndamento) return;
+
+    dadosParticipante = null;
+
+    campo('codigo-otp').value = '';
+
+    mostrarEtapa('dados');
+    mostrarMensagem('');
+};
+
+campo('fechar').onclick = () => {
+
+    if (!operacaoEmAndamento) modal.close();
+};
+
+campo('concluir-inscricao').onclick = () => {
+
+    modal.close();
+};
+
+modal.addEventListener('cancel', e => {
+
+    if (operacaoEmAndamento) e.preventDefault();
+});
+
+modal.addEventListener('close', () => {
+
+    form.reset();
+
+    atividadeSelecionada = null;
+    dadosParticipante = null;
+
+    mostrarEtapa('dados');
+    mostrarMensagem('');
 });
 
 // ==========================================
