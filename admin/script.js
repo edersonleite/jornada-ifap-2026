@@ -41,6 +41,11 @@ function tabela(id, linhas) {
   }
   if (!linhas.length) { const tr=document.createElement('tr'), td=document.createElement('td'); td.colSpan=destino.closest('table').querySelectorAll('thead th').length; td.textContent='Nenhum registro encontrado.'; td.className='empty-state'; tr.append(td); destino.append(tr); }
 }
+function formatarData(data) {
+  if (!data) return '—';
+  const partes = /^(\d{4})-(\d{2})-(\d{2})$/.exec(data);
+  return partes ? `${partes[3]}/${partes[2]}/${partes[1]}` : data;
+}
 function renderizar() {
   if (!autorizado) return;
   const inscricoes = confirmadas();
@@ -48,8 +53,8 @@ function renderizar() {
   $('total-inscricoes').textContent = inscricoes.length;
   $('total-minicursos').textContent = minicursos().length;
   $('total-defesas').textContent = estado.defesas_tcc.length;
-  const cursos = minicursos().map(a=>[nomeAtividade(a),inscricoes.filter(i=>i.atividade_id===a.id).length,a.total_vagas ?? '—']);
-  const defesas = estado.defesas_tcc.map(d=>[nomeDefesa(d),d.tema,d.data,inscricoes.filter(i=>i.defesa_id===d.id).length,d.total_vagas ?? '—']);
+  const cursos = minicursos().map(a=>[nomeAtividade(a),inscricoes.filter(i=>i.atividade_id===a.id).length,a.limite_vagas ?? '—']);
+  const defesas = estado.defesas_tcc.map(d=>[nomeDefesa(d),d.tema,formatarData(d.data),inscricoes.filter(i=>i.defesa_id===d.id).length,d.limite_vagas ?? '—']);
   tabela('resumo-minicursos',cursos); tabela('lista-minicursos',cursos);
   tabela('resumo-defesas',defesas); tabela('lista-defesas',defesas);
   const busca = $('busca-participantes').value.trim().toLocaleLowerCase('pt-BR');
@@ -95,4 +100,3 @@ document.addEventListener('DOMContentLoaded',()=>{
   cliente.auth.onAuthStateChange((evento)=>{if(evento==='SIGNED_OUT'){++versao;limpar();$('login').hidden=false;$('sair').hidden=true;mensagem('Sessão encerrada.');}});
   verificarSessao();
 });
-
