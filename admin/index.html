@@ -6,20 +6,12 @@
 <title>Painel Administrativo | Jornada IFAP 2026</title>
 <link rel="stylesheet" href="style.css">
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script defer src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <script defer src="script.js"></script>
 </head>
 <body>
 <header><img src="../banner.png" alt="Jornada de Informática na Educação do IFAP — 15 e 16 de dezembro de 2026"></header>
-<main id="area-login" class="login-container">
-<div class="login-card">
-<div class="login-icon" aria-hidden="true">&#128737;</div>
-<h1>Painel Administrativo</h1>
-<p>Área restrita à administração da Jornada de Informática na Educação do IFAP.</p>
-<p id="status" class="status" role="status" aria-live="polite">Verificando acesso...</p>
-<button id="login" class="btn btn-primary" type="button" hidden>Entrar com GitHub</button>
-<button id="sair" class="btn btn-secondary" type="button" hidden>Encerrar sessão</button>
-<a class="voltar-site" href="../">Voltar ao site do evento</a>
-</div></main>
+<main id="area-login" class="login-container"><div class="login-card"><div class="login-icon" aria-hidden="true">&#128737;</div><h1>Painel Administrativo</h1><p>Área restrita à administração da Jornada de Informática na Educação do IFAP.</p><p id="status" class="status" role="status" aria-live="polite">Verificando acesso...</p><button id="login" class="btn btn-primary" type="button" hidden>Entrar com GitHub</button><button id="sair" class="btn btn-secondary" type="button" hidden>Encerrar sessão</button><a class="voltar-site" href="../">Voltar ao site do evento</a></div></main>
 <div id="painel" class="admin-layout" hidden>
 <aside class="sidebar"><h2>Jornada IFAP 2026</h2><p class="sidebar-subtitle">Painel Administrativo</p><nav aria-label="Menu administrativo">
 <button type="button" class="menu-item active" data-menu="dashboard" aria-pressed="true">Visão geral</button>
@@ -27,32 +19,30 @@
 <button type="button" class="menu-item" data-menu="inscricoes" aria-pressed="false">Inscrições</button>
 <button type="button" class="menu-item" data-menu="minicursos" aria-pressed="false">Minicursos</button>
 <button type="button" class="menu-item" data-menu="defesas" aria-pressed="false">Defesas de TCC</button>
-<button type="button" class="menu-item" data-menu="frequencia" aria-pressed="false">Frequência</button>
 <button type="button" class="menu-item" data-menu="relatorios" aria-pressed="false">Relatórios</button>
-</nav></aside>
-<main class="main-content">
+</nav></aside><main class="main-content">
 <div class="topbar"><div><h1>Painel Administrativo</h1><p>Gestão da Jornada de Informática na Educação</p><p id="usuario-admin" class="usuario-admin"></p></div><div><button type="button" id="atualizar" class="btn btn-outline">Atualizar dados</button> <button type="button" id="sair-painel" class="btn btn-secondary">Sair</button></div></div>
-<section data-secao="dashboard" aria-label="Visão geral">
-<h2>Visão geral do evento</h2><div class="cards-grid">
+<section data-secao="dashboard" aria-label="Visão geral"><h2>Visão geral do evento</h2><div class="cards-grid">
 <article class="indicator-card"><div class="label">Participantes</div><div class="value" id="total-participantes" data-indicador>—</div><div class="description">Cadastros realizados</div></article>
 <article class="indicator-card"><div class="label">Inscrições</div><div class="value" id="total-inscricoes" data-indicador>—</div><div class="description">Inscrições confirmadas</div></article>
 <article class="indicator-card"><div class="label">Minicursos</div><div class="value" id="total-minicursos" data-indicador>—</div><div class="description">Minicursos cadastrados</div></article>
 <article class="indicator-card"><div class="label">Defesas de TCC</div><div class="value" id="total-defesas" data-indicador>—</div><div class="description">Todas as defesas cadastradas</div></article>
 </div>
-<article class="panel"><h2>Inscrições nos minicursos</h2><div class="table-responsive" tabindex="0"><table><thead><tr><th scope="col">Minicurso</th><th scope="col">Inscritos confirmados</th><th scope="col">Total de vagas</th></tr></thead><tbody id="resumo-minicursos" data-dados></tbody></table></div>
-</article><article class="panel"><h2>Inscrições por defesa de TCC</h2><div class="table-responsive" tabindex="0"><table><thead><tr><th scope="col">Alunos</th><th scope="col">Tema</th><th scope="col">Data</th><th scope="col">Ouvintes confirmados</th><th scope="col">Total de vagas</th></tr></thead><tbody id="resumo-defesas" data-dados></tbody></table></div>
-</article></section>
-<section data-secao="participantes" hidden><article class="panel"><h2>Participantes cadastrados</h2><div class="filters"><label for="busca-participantes">Pesquisar</label><input id="busca-participantes" type="search" placeholder="Nome, e-mail ou instituição"></div><div class="table-responsive" tabindex="0"><table><thead><tr><th scope="col">Nome</th><th scope="col">E-mail</th><th scope="col">Telefone</th><th scope="col">Instituição</th><th scope="col">Perfil</th></tr></thead><tbody id="lista-participantes" data-dados></tbody></table></div>
-</article></section>
-<section data-secao="inscricoes" hidden><article class="panel"><h2>Inscrições por atividade</h2><div class="filters"><label for="filtro-atividade">Atividade</label><select id="filtro-atividade"><option value="">Todas as atividades</option></select></div><div class="table-responsive" tabindex="0"><table><thead><tr><th scope="col">Participante</th><th scope="col">Atividade ou defesa</th><th scope="col">Modalidade</th><th scope="col">Situação</th></tr></thead><tbody id="lista-inscricoes" data-dados></tbody></table></div>
-</article></section>
-<section data-secao="minicursos" hidden><article class="panel"><h2>Minicursos</h2><div class="table-responsive" tabindex="0"><table><thead><tr><th scope="col">Minicurso</th><th scope="col">Inscritos confirmados</th><th scope="col">Total de vagas</th></tr></thead><tbody id="lista-minicursos" data-dados></tbody></table></div>
-</article></section>
-<section data-secao="defesas" hidden><article class="panel"><h2>Defesas de TCC</h2><div class="table-responsive" tabindex="0"><table><thead><tr><th scope="col">Alunos</th><th scope="col">Tema</th><th scope="col">Data</th><th scope="col">Ouvintes confirmados</th><th scope="col">Total de vagas</th></tr></thead><tbody id="lista-defesas" data-dados></tbody></table></div>
-</article></section>
-<section data-secao="frequencia" hidden><article class="panel"><h2>Registros de frequência</h2><p>Consulta de registros. A gravação de frequência será habilitada em etapa posterior.</p><div class="table-responsive" tabindex="0"><table><thead><tr><th scope="col">Participante</th><th scope="col">Atividade ou defesa</th><th scope="col">Presença</th><th scope="col">Data do registro</th></tr></thead><tbody id="lista-frequencias" data-dados></tbody></table></div>
-</article></section>
-<section data-secao="relatorios" hidden><article class="panel"><h2>Relatórios</h2><p>A exportação de listas em Excel será implementada na próxima fase de relatórios.</p><button class="btn btn-excel" disabled type="button">Exportar Excel — em preparação</button></article></section>
-</main></div>
-<footer><strong>Jornada IFAP 2026</strong><br>Coordenação de Pós-Graduação em Informática na Educação<br>IFAP – Campus Macapá</footer>
-</body></html>
+<article class="panel"><h2>Inscrições nos minicursos</h2><div class="table-responsive" tabindex="0"><table><thead><tr><th scope="col">Minicurso</th><th scope="col">Inscritos confirmados</th><th scope="col">Total de vagas</th></tr></thead><tbody id="resumo-minicursos" data-dados></tbody></table></div></article>
+<article class="panel"><h2>Inscrições por defesa de TCC</h2><div class="table-responsive" tabindex="0"><table><thead><tr><th scope="col">Alunos</th><th scope="col">Tema</th><th scope="col">Data</th><th scope="col">Ouvintes confirmados</th><th scope="col">Total de vagas</th></tr></thead><tbody id="resumo-defesas" data-dados></tbody></table></div></article>
+</section>
+<section data-secao="participantes" hidden><article class="panel"><h2>Participantes cadastrados</h2><div class="filters"><label for="busca-participantes">Pesquisar</label><input id="busca-participantes" type="search" placeholder="Nome, e-mail ou instituição"></div><div class="table-responsive" tabindex="0"><table><thead><tr><th scope="col">Nome</th><th scope="col">E-mail</th><th scope="col">Telefone</th><th scope="col">Instituição</th><th scope="col">Perfil</th></tr></thead><tbody id="lista-participantes" data-dados></tbody></table></div></article>
+</section>
+<section data-secao="inscricoes" hidden><article class="panel"><h2>Inscrições por atividade</h2><div class="filters"><label for="filtro-atividade">Atividade</label><select id="filtro-atividade"><option value="">Todas as atividades</option></select></div><div class="table-responsive" tabindex="0"><table><thead><tr><th scope="col">Participante</th><th scope="col">Atividade ou defesa</th><th scope="col">Modalidade</th><th scope="col">Situação</th></tr></thead><tbody id="lista-inscricoes" data-dados></tbody></table></div></article>
+</section>
+<section data-secao="minicursos" hidden><article class="panel"><h2>Minicursos</h2><div class="table-responsive" tabindex="0"><table><thead><tr><th scope="col">Minicurso</th><th scope="col">Inscritos confirmados</th><th scope="col">Total de vagas</th></tr></thead><tbody id="lista-minicursos" data-dados></tbody></table></div></article>
+</section>
+<section data-secao="defesas" hidden><article class="panel"><h2>Defesas de TCC</h2><div class="table-responsive" tabindex="0"><table><thead><tr><th scope="col">Alunos</th><th scope="col">Tema</th><th scope="col">Data</th><th scope="col">Ouvintes confirmados</th><th scope="col">Total de vagas</th></tr></thead><tbody id="lista-defesas" data-dados></tbody></table></div></article>
+</section>
+<section data-secao="relatorios" hidden><article class="panel"><h2>Relatórios administrativos</h2><p>Arquivos Excel (.xlsx). Uso administrativo restrito.</p>
+<article class="panel"><h2>Participantes cadastrados</h2><p>Todos os cadastros.</p><button class="btn btn-excel" type="button" data-exportar="participantes">Exportar Excel</button></article>
+<article class="panel"><h2>Inscrições gerais</h2><p>Todas as situações de inscrição.</p><button class="btn btn-excel" type="button" data-exportar="inscricoes">Exportar Excel</button></article>
+<article class="panel"><h2>Scratch Educacional</h2><p>Inscrições confirmadas.</p><button class="btn btn-excel" type="button" data-exportar="scratch">Exportar Excel</button></article>
+<article class="panel"><h2>Robótica Educacional</h2><p>Inscrições confirmadas.</p><button class="btn btn-excel" type="button" data-exportar="robotica">Exportar Excel</button></article>
+<article class="panel"><h2>Ouvintes por defesa de TCC</h2><div class="filters"><label for="relatorio-defesa">Defesa</label><select id="relatorio-defesa"><option value="">Selecione a defesa</option></select></div><button class="btn btn-excel" type="button" data-exportar="defesa">Exportar Excel</button></article><p id="status-relatorio" role="status" aria-live="polite"></p></article></section></main></div>
+<footer><strong>Jornada IFAP 2026</strong><br>Coordenação de Pós-Graduação em Informática na Educação<br>IFAP – Campus Macapá</footer></body></html>
