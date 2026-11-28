@@ -1,1 +1,71 @@
-*{box-sizing:border-box}body{margin:0;background:#eef4f8;color:#0b324b;font-family:Arial,sans-serif;line-height:1.45}header{background:#0b324b}header img{display:block;width:100%;max-width:1400px;margin:auto}main{max-width:1200px;margin:auto;padding:20px 24px 32px}h2{text-align:center;font-size:clamp(24px,4vw,42px);margin:0} .intro{text-align:center;margin:4px 0 24px;font-size:18px}.dia{--cor:#287b37;background:white;border-radius:15px;overflow:hidden;box-shadow:0 3px 10px #0b324b20;margin-bottom:24px}.dia.azul{--cor:#07577c}.data{background:var(--cor);color:white;padding:10px 22px;display:flex;align-items:center;gap:20px;font-size:18px}.data strong{font-size:30px}.atividade{display:grid;grid-template-columns:64px minmax(0,1fr) 190px;align-items:center;gap:16px;padding:16px 22px;border-bottom:1px solid #dce5eb}.atividade:last-child{border:0}.icone{background:#e9f3ed;color:var(--cor);border-radius:12px;width:60px;height:60px;display:grid;place-items:center}.icone svg{width:36px;height:36px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.tipo{font-size:13px;font-weight:bold;color:var(--cor)}h3{font-size:22px;line-height:1.2;margin:2px 0 4px}.atividade p{margin:0;color:#405365;font-size:15px}.meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:14px}.vagas{color:var(--cor);font-weight:bold;border:1px solid currentColor;border-radius:8px;padding:0 9px}.cta{border:0;background:var(--cor,#287b37);color:white;font:inherit;font-weight:bold;padding:12px 16px;border-radius:9px;cursor:pointer;min-height:44px}.cta:hover{filter:brightness(.9)}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #d28a00;outline-offset:3px}footer{text-align:center;background:#0b324b;color:white;padding:24px}footer strong{color:#b4ed77}footer p{margin:6px 0}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}dialog{border:0;border-radius:15px;width:min(92vw,500px);max-height:90vh;padding:24px;color:#0b324b}dialog::backdrop{background:#082a40aa}dialog h2{font-size:26px}#fechar{float:right;background:none;border:0;font-size:26px;cursor:pointer}label{display:block;margin:12px 0;font-weight:bold}input,select{display:block;width:100%;padding:10px;border:1px solid #a8b7c0;border-radius:6px;font:inherit;margin-top:4px}.aviso{background:#fff3d9;padding:10px;border-radius:6px;font-size:14px}#form .cta{width:100%}@media(max-width:650px){main{padding:16px 12px}.atividade{grid-template-columns:42px minmax(0,1fr);gap:10px;padding:14px}.icone{width:42px;height:42px}.icone svg{width:26px;height:26px}.atividade .cta{grid-column:2;justify-self:start}h3{font-size:19px}.data{padding:8px 14px}.data strong{font-size:25px}.intro{font-size:15px}.meta{font-size:13px;gap:6px 10px}}
+/* JORNADA IFAP 2026 - 13B.08.09 | Mobile First */
+:root { color-scheme: light; --navy:#0b324b; --muted:#405365; --line:#dce5eb; }
+* { box-sizing:border-box; }
+[hidden] { display:none !important; }
+body { margin:0; background:#eef4f8; color:var(--navy); font-family:Arial,sans-serif; font-size:16px; line-height:1.5; overflow-wrap:anywhere; }
+header { background:var(--navy); }
+header img { display:block; width:100%; max-width:1400px; height:auto; margin:auto; }
+main { width:100%; max-width:1200px; margin:auto; padding:24px 12px 32px; }
+h2 { text-align:center; font-size:clamp(25px,4vw,38px); line-height:1.2; margin:0; }
+.intro { text-align:center; margin:8px 0 24px; color:var(--muted); }
+.dia { --cor:#287b37; --soft:#edf6ef; background:white; border-radius:16px; overflow:hidden; box-shadow:0 4px 16px #0b324b12; margin-bottom:22px; }
+.dia.azul { --cor:#07577c; --soft:#edf5fa; }
+.data { background:var(--cor); color:white; padding:12px 16px; display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; font-size:16px; }
+.data strong { font-size:26px; line-height:1.2; }
+.atividade { display:grid; grid-template-columns:44px minmax(0,1fr); align-items:start; gap:12px; padding:18px 14px; border-bottom:1px solid var(--line); }
+.atividade:last-child { border:0; }
+.atividade > * { min-width:0; }
+.icone { background:var(--soft); color:var(--cor); border-radius:12px; width:44px; height:44px; display:grid; place-items:center; }
+.icone svg { width:28px; height:28px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.tipo { font-size:12px; font-weight:bold; color:var(--cor); letter-spacing:.035em; }
+h3 { font-size:19px; line-height:1.3; margin:4px 0 8px; }
+.atividade p { margin:0; color:var(--muted); font-size:15px; }
+.meta { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin-top:10px; font-size:14px; }
+.vagas { color:var(--cor); background:var(--soft); font-weight:bold; border:1px solid currentColor; border-radius:8px; padding:3px 9px; }
+.cta { border:0; background:var(--cor,#287b37); color:white; font:inherit; font-weight:bold; padding:12px 16px; border-radius:10px; cursor:pointer; min-height:48px; max-width:100%; }
+.atividade > .cta { grid-column:1 / -1; width:100%; }
+.cta:disabled { background:#e5ebef; color:#435363; opacity:1 !important; cursor:not-allowed; }
+@media (hover:hover) { .cta:not(:disabled):hover { filter:brightness(.9); } }
+button:focus-visible,input:focus-visible,select:focus-visible { outline:3px solid #b97500; outline-offset:3px; }
+/* Cartoes de defesa: seletores conferidos no script.js da etapa anterior. */
+.lista-defesas { grid-column:1 / -1; min-width:0; font-size:14px; color:var(--muted); }
+.defesa-card { background:#fff; border:1px solid var(--line) !important; border-left:4px solid var(--cor) !important; border-radius:12px !important; padding:16px !important; margin:12px 0 !important; box-shadow:0 2px 8px #0b324b0b; }
+.defesa-card .tipo { font-size:13px; }
+.defesa-card h3 { font-size:18px; margin:8px 0 14px; }
+.defesa-card p { font-size:15px; line-height:1.55; margin:5px 0; }
+.defesa-card > p:nth-of-type(2), .defesa-card > p:nth-of-type(3) { background:var(--soft); color:var(--navy); padding:8px 10px; border-radius:6px; font-weight:600; }
+.defesa-card > p:nth-of-type(4) { border-top:1px solid var(--line); padding-top:12px; margin-top:14px; font-weight:bold; color:var(--navy); }
+.defesa-card > p:nth-of-type(8) { display:table; background:var(--soft); color:var(--cor); font-weight:bold; padding:6px 10px; border-radius:8px; margin-top:14px; }
+.defesa-card > p:nth-of-type(9) { font-size:14px; }
+.defesa-card .cta { width:100%; }
+footer { text-align:center; background:var(--navy); color:white; padding:24px 16px; font-size:14px; }
+footer strong { color:#b4ed77; }
+footer p { margin:6px 0; }
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+dialog { border:0; border-radius:16px; width:min(calc(100% - 24px),540px); max-height:90vh; max-height:90dvh; overflow:auto; padding:20px; color:var(--navy); box-shadow:0 12px 40px #082a4040; }
+dialog::backdrop { background:#082a40aa; }
+dialog h2 { font-size:25px; }
+#fechar { float:right; background:#eef4f8; color:var(--navy); border:0; border-radius:50%; font-size:26px; width:44px; height:44px; cursor:pointer; }
+label { display:block; margin:14px 0; font-weight:bold; }
+input,select { display:block; width:100%; min-width:0; min-height:48px; padding:10px 12px; border:1px solid #a8b7c0; border-radius:8px; font:inherit; font-size:16px; margin-top:5px; background:white; color:var(--navy); }
+input[type=checkbox] { display:inline-block; width:22px; height:22px; min-height:0; padding:0; margin:0 8px 0 0; vertical-align:middle; accent-color:#287b37; }
+.aviso { background:#fff3d9; padding:12px; border-radius:8px; font-size:14px; }
+#atividade { font-weight:bold; }
+#form .cta, #enviar-otp, #confirmar-inscricao, #concluir-inscricao { width:100%; }
+#reenviar-otp,#voltar-dados { min-height:44px; padding:10px 14px; border:1px solid #a8b7c0; background:white; color:var(--navy); border-radius:8px; font:inherit; cursor:pointer; margin:8px 4px 0 0; }
+#codigo-otp { text-align:center; font-size:22px; letter-spacing:.15em; }
+#resultado { font-size:15px; overflow-wrap:anywhere; }
+@media (min-width:700px) {
+ main { padding:32px 24px 40px; }
+ .atividade { grid-template-columns:60px minmax(0,1fr) minmax(170px,190px); align-items:center; gap:16px; padding:20px 22px; }
+ .icone { width:56px; height:56px; }
+ .icone svg { width:34px; height:34px; }
+ .atividade > .cta { grid-column:3; }
+ h3 { font-size:22px; }
+ .data { padding:12px 22px; }
+ .data strong { font-size:30px; }
+ .defesa-card { padding:22px !important; }
+ .defesa-card h3 { font-size:21px; }
+ .defesa-card .cta { width:auto; min-width:190px; }
+ dialog { padding:26px; }
+}
