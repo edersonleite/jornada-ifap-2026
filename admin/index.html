@@ -2,309 +2,57 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Painel Administrativo | Jornada IFAP 2026</title>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-<style>
-* {
-    box-sizing: border-box;
-}
-
-body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-    background: #eaf4f8;
-    color: #0d3045;
-    min-height: 100dvh;
-    display: flex;
-    flex-direction: column;
-}
-
-header {
-    background: #0d3045;
-    text-align: center;
-}
-
-header img {
-    display: block;
-    width: 100%;
-    max-width: 1200px;
-    margin: auto;
-}
-
-main {
-    flex: 1;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 32px 16px;
-}
-
-.login-card {
-    background: white;
-    width: 100%;
-    max-width: 440px;
-    padding: 36px;
-    border-radius: 18px;
-    box-shadow: 0 8px 30px rgba(0,0,0,.09);
-    text-align: center;
-}
-
-.icone {
-    color: #287b36;
-    margin-bottom: 16px;
-}
-
-h1 {
-    font-size: 26px;
-    margin: 12px 0;
-}
-
-p {
-    line-height: 1.6;
-}
-
-.descricao {
-    color: #526575;
-}
-
-button {
-    width: 100%;
-    min-height: 48px;
-    border: none;
-    border-radius: 9px;
-    padding: 14px;
-    font-size: 16px;
-    font-weight: bold;
-    cursor: pointer;
-}
-
-.github {
-    background: #24292f;
-    color: white;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-    margin: 24px 0 16px;
-}
-
-.github:hover {
-    background: #40464d;
-}
-
-button:disabled {
-    opacity: .6;
-    cursor: wait;
-}
-
-.sair {
-    background: #287b36;
-    color: white;
-    margin-top: 16px;
-}
-
-.aviso {
-    font-size: 13px;
-    color: #526575;
-}
-
-#status {
-    font-size: 14px;
-    overflow-wrap: anywhere;
-}
-
-.voltar {
-    display: block;
-    border-top: 1px solid #dce5ea;
-    margin-top: 24px;
-    padding-top: 20px;
-    color: #287b36;
-    text-decoration: none;
-    font-weight: bold;
-}
-
-footer {
-    background: #0d3045;
-    color: white;
-    text-align: center;
-    padding: 20px 12px;
-    font-size: 13px;
-    line-height: 1.6;
-}
-
-[hidden] {
-    display: none !important;
-}
-
-@media (max-width: 480px) {
-    main {
-        padding: 24px 14px;
-    }
-
-    .login-card {
-        padding: 26px 20px;
-    }
-
-    h1 {
-        font-size: 23px;
-    }
-}
-</style>
+<link rel="stylesheet" href="style.css">
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script defer src="script.js"></script>
 </head>
-
 <body>
-
-<header>
-    <img src="../banner.png"
-         alt="Jornada de Informática na Educação do IFAP">
-</header>
-
-<main>
-
-<section class="login-card">
-
-    <div class="icone">
-        <svg width="58" height="58"
-             viewBox="0 0 24 24"
-             fill="none"
-             stroke="currentColor"
-             stroke-width="1.7">
-            <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/>
-            <path d="m9 12 2 2 4-4"/>
-        </svg>
-    </div>
-
-    <h1>Painel Administrativo</h1>
-
-    <p class="descricao">
-        Área restrita à administração da Jornada
-        de Informática na Educação do IFAP.
-    </p>
-
-    <button id="login" class="github">
-        <svg width="24" height="24"
-             viewBox="0 0 24 24"
-             fill="currentColor">
-            <path d="M12 0C5.37 0 0 5.37 0 12c0
-            5.3 3.44 9.8 8.2 11.39.6.11.82-.26.82-.58
-            0-.29-.01-1.04-.02-2.04-3.34.73-4.04-1.61-4.04-1.61
-            -.55-1.39-1.33-1.76-1.33-1.76-1.09-.74.08-.73.08-.73
-            1.2.08 1.83 1.23 1.83 1.23 1.07 1.83 2.81 1.3 3.49.99
-            .11-.78.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93
-            0-1.31.47-2.38 1.23-3.22-.12-.3-.53-1.52.12-3.17
-            0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0
-            c2.29-1.55 3.3-1.23 3.3-1.23.65 1.65.24 2.87.12 3.17
-            .76.84 1.23 1.91 1.23 3.22 0 4.61-2.81 5.63-5.49 5.93
-            .43.37.82 1.1.82 2.22 0 1.6-.01 2.89-.01 3.28
-            0 .32.22.69.83.57C20.56 21.8 24 17.3 24 12
-            24 5.37 18.63 0 12 0z"/>
-        </svg>
-
-        Entrar com GitHub
-    </button>
-
-    <p class="aviso">
-        Acesso exclusivo ao administrador autorizado.
-    </p>
-
-    <p id="status" role="status" aria-live="polite"></p>
-
-    <button id="sair" class="sair" hidden>
-        Encerrar sessão
-    </button>
-
-    <a class="voltar" href="../">
-        Voltar ao site do evento
-    </a>
-
-</section>
-
-</main>
-
-<footer>
-    <strong>Jornada IFAP 2026</strong><br>
-    Coordenação de Pós-Graduação em Informática na Educação<br>
-    IFAP – Campus Macapá
-</footer>
-
-<script>
-
-const SUPABASE_URL =
-    'https://sonsttwpgcuortznddfe.supabase.co';
-
-const SUPABASE_KEY =
-    'sb_publishable_KcqWsutav1s6PSyodYGB6w_wGu6azoy';
-
-const cliente = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-);
-
-const login = document.getElementById('login');
-const sair = document.getElementById('sair');
-const status = document.getElementById('status');
-
-login.addEventListener('click', async () => {
-
-    login.disabled = true;
-    status.textContent = 'Redirecionando para o GitHub...';
-
-    try {
-
-        const { error } = await cliente.auth.signInWithOAuth({
-            provider: 'github',
-            options: {
-                redirectTo:
-                'https://edersonleite.github.io/jornada-ifap-2026/admin/'
-            }
-        });
-
-        if (error) throw error;
-
-    } catch (erro) {
-
-        status.textContent = 'Não foi possível iniciar o login.';
-        login.disabled = false;
-
-    }
-
-});
-
-async function verificarSessao() {
-
-    const { data, error } = await cliente.auth.getUser();
-
-    if (error || !data.user) return;
-
-    login.hidden = true;
-    sair.hidden = false;
-
-    status.textContent =
-        'Conta autenticada: ' + data.user.email +
-        '. A autorização administrativa ainda precisa ser validada.';
-
-}
-
-sair.addEventListener('click', async () => {
-
-    const { error } = await cliente.auth.signOut();
-
-    if (error) {
-        status.textContent = 'Não foi possível encerrar a sessão.';
-        return;
-    }
-
-    window.location.replace('./');
-
-});
-
-verificarSessao();
-
-</script>
-
-</body>
-</html>
+<header><img src="../banner.png" alt="Jornada de Informática na Educação do IFAP — 15 e 16 de dezembro de 2026"></header>
+<main id="area-login" class="login-container">
+<div class="login-card">
+<div class="login-icon" aria-hidden="true">&#128737;</div>
+<h1>Painel Administrativo</h1>
+<p>Área restrita à administração da Jornada de Informática na Educação do IFAP.</p>
+<p id="status" class="status" role="status" aria-live="polite">Verificando acesso...</p>
+<button id="login" class="btn btn-primary" type="button" hidden>Entrar com GitHub</button>
+<button id="sair" class="btn btn-secondary" type="button" hidden>Encerrar sessão</button>
+<a class="voltar-site" href="../">Voltar ao site do evento</a>
+</div></main>
+<div id="painel" class="admin-layout" hidden>
+<aside class="sidebar"><h2>Jornada IFAP 2026</h2><p class="sidebar-subtitle">Painel Administrativo</p><nav aria-label="Menu administrativo">
+<button type="button" class="menu-item active" data-menu="dashboard" aria-pressed="true">Visão geral</button>
+<button type="button" class="menu-item" data-menu="participantes" aria-pressed="false">Participantes</button>
+<button type="button" class="menu-item" data-menu="inscricoes" aria-pressed="false">Inscrições</button>
+<button type="button" class="menu-item" data-menu="minicursos" aria-pressed="false">Minicursos</button>
+<button type="button" class="menu-item" data-menu="defesas" aria-pressed="false">Defesas de TCC</button>
+<button type="button" class="menu-item" data-menu="frequencia" aria-pressed="false">Frequência</button>
+<button type="button" class="menu-item" data-menu="relatorios" aria-pressed="false">Relatórios</button>
+</nav></aside>
+<main class="main-content">
+<div class="topbar"><div><h1>Painel Administrativo</h1><p>Gestão da Jornada de Informática na Educação</p><p id="usuario-admin" class="usuario-admin"></p></div><div><button type="button" id="atualizar" class="btn btn-outline">Atualizar dados</button> <button type="button" id="sair-painel" class="btn btn-secondary">Sair</button></div></div>
+<section data-secao="dashboard" aria-label="Visão geral">
+<h2>Visão geral do evento</h2><div class="cards-grid">
+<article class="indicator-card"><div class="label">Participantes</div><div class="value" id="total-participantes" data-indicador>—</div><div class="description">Cadastros realizados</div></article>
+<article class="indicator-card"><div class="label">Inscrições</div><div class="value" id="total-inscricoes" data-indicador>—</div><div class="description">Inscrições confirmadas</div></article>
+<article class="indicator-card"><div class="label">Minicursos</div><div class="value" id="total-minicursos" data-indicador>—</div><div class="description">Minicursos cadastrados</div></article>
+<article class="indicator-card"><div class="label">Defesas de TCC</div><div class="value" id="total-defesas" data-indicador>—</div><div class="description">Todas as defesas cadastradas</div></article>
+</div>
+<article class="panel"><h2>Inscrições nos minicursos</h2><div class="table-responsive" tabindex="0"><table><thead><tr><th scope="col">Minicurso</th><th scope="col">Inscritos confirmados</th><th scope="col">Total de vagas</th></tr></thead><tbody id="resumo-minicursos" data-dados></tbody></table></div>
+</article><article class="panel"><h2>Inscrições por defesa de TCC</h2><div class="table-responsive" tabindex="0"><table><thead><tr><th scope="col">Alunos</th><th scope="col">Tema</th><th scope="col">Data</th><th scope="col">Ouvintes confirmados</th><th scope="col">Total de vagas</th></tr></thead><tbody id="resumo-defesas" data-dados></tbody></table></div>
+</article></section>
+<section data-secao="participantes" hidden><article class="panel"><h2>Participantes cadastrados</h2><div class="filters"><label for="busca-participantes">Pesquisar</label><input id="busca-participantes" type="search" placeholder="Nome, e-mail ou instituição"></div><div class="table-responsive" tabindex="0"><table><thead><tr><th scope="col">Nome</th><th scope="col">E-mail</th><th scope="col">Telefone</th><th scope="col">Instituição</th><th scope="col">Perfil</th></tr></thead><tbody id="lista-participantes" data-dados></tbody></table></div>
+</article></section>
+<section data-secao="inscricoes" hidden><article class="panel"><h2>Inscrições por atividade</h2><div class="filters"><label for="filtro-atividade">Atividade</label><select id="filtro-atividade"><option value="">Todas as atividades</option></select></div><div class="table-responsive" tabindex="0"><table><thead><tr><th scope="col">Participante</th><th scope="col">Atividade ou defesa</th><th scope="col">Modalidade</th><th scope="col">Situação</th></tr></thead><tbody id="lista-inscricoes" data-dados></tbody></table></div>
+</article></section>
+<section data-secao="minicursos" hidden><article class="panel"><h2>Minicursos</h2><div class="table-responsive" tabindex="0"><table><thead><tr><th scope="col">Minicurso</th><th scope="col">Inscritos confirmados</th><th scope="col">Total de vagas</th></tr></thead><tbody id="lista-minicursos" data-dados></tbody></table></div>
+</article></section>
+<section data-secao="defesas" hidden><article class="panel"><h2>Defesas de TCC</h2><div class="table-responsive" tabindex="0"><table><thead><tr><th scope="col">Alunos</th><th scope="col">Tema</th><th scope="col">Data</th><th scope="col">Ouvintes confirmados</th><th scope="col">Total de vagas</th></tr></thead><tbody id="lista-defesas" data-dados></tbody></table></div>
+</article></section>
+<section data-secao="frequencia" hidden><article class="panel"><h2>Registros de frequência</h2><p>Consulta de registros. A gravação de frequência será habilitada em etapa posterior.</p><div class="table-responsive" tabindex="0"><table><thead><tr><th scope="col">Participante</th><th scope="col">Atividade ou defesa</th><th scope="col">Presença</th><th scope="col">Data do registro</th></tr></thead><tbody id="lista-frequencias" data-dados></tbody></table></div>
+</article></section>
+<section data-secao="relatorios" hidden><article class="panel"><h2>Relatórios</h2><p>A exportação de listas em Excel será implementada na próxima fase de relatórios.</p><button class="btn btn-excel" disabled type="button">Exportar Excel — em preparação</button></article></section>
+</main></div>
+<footer><strong>Jornada IFAP 2026</strong><br>Coordenação de Pós-Graduação em Informática na Educação<br>IFAP – Campus Macapá</footer>
+</body></html>
