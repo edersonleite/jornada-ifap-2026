@@ -1,6 +1,6 @@
 
 // JORNADA IFAP 2026
-// Etapa 13B.08.02 - Integracao com Supabase
+// Etapa 13B.08.08E - Listagem dinamica das defesas
 
 const SUPABASE_URL =
     'https://sonsttwpgcuortznddfe.supabase.co';
@@ -127,6 +127,7 @@ const modal = document.querySelector('#modal');
 const form = document.querySelector('#form');
 
 const minicursos = new Map();
+const listasDefesas = new Map();
 
 // ==========================================
 // 6. GERACAO DA PROGRAMACAO
@@ -199,7 +200,16 @@ function gerarProgramacao() {
                 </div>
             `;
 
-            if (a.curso || a.defesa) {
+            if (a.defesa) {
+                const lista = document.createElement('div');
+                lista.className = 'lista-defesas';
+                lista.style.gridColumn = '1 / -1';
+                lista.textContent = 'Consultando defesas...';
+                row.append(lista);
+                listasDefesas.set(`2026-12-${dia.data.slice(0, 2)}`, lista);
+            }
+
+            if (a.curso) {
 
                 const botao =
                     document.createElement('button');
@@ -412,6 +422,93 @@ async function atualizarMinicursos() {
     }
 }
 
+
+// ==========================================
+// 7.1 CONSULTA REAL DAS DEFESAS
+// ==========================================
+
+let consultaDefesasEmAndamento = false;
+
+function criarDefesa(d) {
+    const card = document.createElement('article');
+    card.className = 'defesa-card';
+    card.style.cssText = 'border:1px solid #dce5eb;border-radius:10px;padding:14px;margin:10px 0;overflow-wrap:anywhere';
+
+    function texto(tag, valor, classe) {
+        const el = document.createElement(tag);
+        el.textContent = valor;
+        if (classe) el.className = classe;
+        card.append(el);
+        return el;
+    }
+
+    texto('div', d.curso || 'Curso a definir', 'tipo');
+    texto('h3', d.tema || 'Título a definir');
+    texto('p', `Acadêmico(s): ${d.alunos || 'A definir'}`);
+    const inicio = String(d.hora_inicio || '').slice(0, 5);
+    const fim = String(d.hora_fim || '').slice(0, 5);
+    texto('p', `Horário: ${inicio}${fim ? ' às ' + fim : ''}`);
+    texto('p', `Local: ${d.local || 'A definir'}`);
+    texto('p', 'Banca examinadora:');
+    texto('p', `Orientador / Avaliador: ${d.orientador_avaliador || 'A definir'}`);
+    texto('p', `Avaliador 2: ${d.avaliador_2 || 'A definir'}`);
+    texto('p', `Avaliador 3: ${d.avaliador_3 || 'A definir'}`);
+    texto('p', `${d.vagas_disponiveis} de ${d.total_vagas} vagas disponíveis`);
+    const status = texto('p', '');
+    const botao = texto('button', 'Inscrições em breve', 'cta');
+    botao.type = 'button';
+    botao.style.marginTop = '10px';
+    const abertura = d.inicio_inscricoes ? new Date(d.inicio_inscricoes) : null;
+
+    if (abertura && Date.now() < abertura.getTime()) {
+        status.textContent = 'Inscrições a partir de ' + formatarData(d.inicio_inscricoes) + '.';
+        bloquearBotao(botao, 'Inscrições em breve');
+    } else if (Number(d.vagas_disponiveis) <= 0) {
+        status.textContent = 'Todas as vagas foram preenchidas.';
+        bloquearBotao(botao, 'Vagas esgotadas');
+    } else if (d.inscricoes_abertas !== true || !d.id) {
+        status.textContent = 'Inscrições indisponíveis no momento.';
+        bloquearBotao(botao, 'Inscrições fechadas');
+    } else if (!INSCRICOES_LIBERADAS) {
+        status.textContent = 'Sistema de inscrições em implantação.';
+        bloquearBotao(botao, 'Inscrições em breve');
+    } else {
+        status.textContent = 'Inscrições abertas!';
+        botao.textContent = 'Inscrever-se como ouvinte';
+        botao.onclick = () => abrirInscricao({
+            id: d.id,
+            nome: `Defesa de TCC — ${d.alunos}: ${d.tema}`,
+            tipo: 'defesa'
+        });
+    }
+    return card;
+}
+
+async function atualizarDefesas() {
+    if (consultaDefesasEmAndamento) return;
+    consultaDefesasEmAndamento = true;
+    try {
+        const dados = await consultarSupabase('consultar_defesas');
+        if (!Array.isArray(dados)) throw new Error('Resposta inválida da API.');
+        listasDefesas.forEach((lista, data) => {
+            const defesas = dados.filter(d => d.data === data);
+            lista.replaceChildren();
+            if (!defesas.length) {
+                lista.textContent = 'A programação detalhada das defesas será divulgada em breve.';
+            } else {
+                defesas.forEach(d => lista.append(criarDefesa(d)));
+            }
+        });
+        console.log('Consulta das defesas realizada com sucesso.', dados.length);
+    } catch (erro) {
+        console.error('Erro na consulta das defesas:', erro);
+        listasDefesas.forEach(lista => {
+            lista.textContent = 'Não foi possível consultar as defesas. Tente novamente mais tarde.';
+        });
+    } finally {
+        consultaDefesasEmAndamento = false;
+    }
+}
 
 // ==========================================
 // 8. AUTENTICACAO E REGISTRO DE INSCRICOES
@@ -652,7 +749,7 @@ campo('confirmar-inscricao').onclick = async () => {
 
         mostrarMensagem('');
 
-        await atualizarMinicursos();
+        await Promise.all([atualizarMinicursos(), atualizarDefesas()]);
 
     } catch (erro) {
 
@@ -760,4 +857,6 @@ atualizarMinicursos();
 
 // Atualizacao automatica a cada 60 segundos
 
+atualizarDefesas();
 setInterval(atualizarMinicursos, 60000);
+setInterval(atualizarDefesas, 60000);
