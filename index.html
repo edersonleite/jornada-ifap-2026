@@ -1,1 +1,289 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Jornada de Informática na Educação do IFAP</title><link rel="stylesheet" href="style.css"><script src="script.js" defer></script></head><body><header><h1 class="sr">Jornada de Informática na Educação do IFAP – 15 e 16 de dezembro de 2026</h1><img src="banner.png" alt="Jornada de Informática na Educação do IFAP. Pesquisa, Extensão, Inovação e Práticas Pedagógicas Inovadoras. 15 e 16 de dezembro de 2026, Campus Macapá."></header><main><h2>Programação Oficial</h2><p class="intro">Confira as atividades e participe do evento.</p><div id="programacao"></div><noscript>Ative o JavaScript para visualizar a programação.</noscript></main><footer><strong>REALIZAÇÃO</strong><p>Coordenação do Curso de Pós-Graduação em Informática na Educação<br>IFAP – Campus Macapá</p></footer><dialog id="modal"><form id="form"><button type="button" id="fechar" aria-label="Fechar">×</button><h2>Inscrição</h2><p id="atividade"></p><p class="aviso">Versão demonstrativa: use dados fictícios. As inscrições oficiais ainda não estão abertas. Nenhum dado será enviado.</p><label>Nome completo<input required autocomplete="off"></label><label>E-mail<input type="email" required autocomplete="off"></label><label>Telefone / WhatsApp<input type="tel" required autocomplete="off"></label><label>Instituição de ensino (opcional)<input autocomplete="off"></label><label>Perfil<select required><option value="">Selecione</option><option>Estudante</option><option>Professor</option><option>Técnico-administrativo</option><option>Comunidade externa</option></select></label><button class="cta" type="submit">Testar inscrição</button><p id="resultado" role="status"></p></form></dialog></body></html>
+
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Jornada de Informática na Educação do IFAP</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Biblioteca Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script src="script.js" defer></script>
+</head>
+
+<body>
+
+    <header>
+        <h1 class="sr">
+            Jornada de Informática na Educação do IFAP –
+            15 e 16 de dezembro de 2026
+        </h1>
+
+        <img src="banner.png"
+             alt="Jornada de Informática na Educação do IFAP.
+             Pesquisa, Extensão, Inovação e Práticas Pedagógicas
+             Inovadoras. 15 e 16 de dezembro de 2026,
+             Campus Macapá.">
+    </header>
+
+    <main>
+
+        <h2>Programação Oficial</h2>
+
+        <p class="intro">
+            Confira as atividades e participe do evento.
+        </p>
+
+        <div id="programacao"></div>
+
+        <noscript>
+            Ative o JavaScript para visualizar a programação.
+        </noscript>
+
+    </main>
+
+    <footer>
+
+        <strong>REALIZAÇÃO</strong>
+
+        <p>
+            Coordenação do Curso de Pós-Graduação em
+            Informática na Educação<br>
+            IFAP – Campus Macapá
+        </p>
+
+    </footer>
+
+    <!-- FORMULÁRIO DE INSCRIÇÃO -->
+
+    <dialog id="modal">
+
+        <form id="form">
+
+            <button type="button"
+                    id="fechar"
+                    aria-label="Fechar">
+                ×
+            </button>
+
+            <h2>Inscrição</h2>
+
+            <p id="atividade"></p>
+
+            <!-- ETAPA 1: DADOS DO PARTICIPANTE -->
+
+            <div id="etapa-dados">
+
+                <p class="aviso">
+                    Preencha seus dados para realizar a inscrição.
+                    Será necessário confirmar seu e-mail.
+                </p>
+
+                <label for="nome">
+                    Nome completo *
+                </label>
+
+                <input type="text"
+                       id="nome"
+                       name="nome"
+                       autocomplete="name"
+                       required>
+
+                <label for="email">
+                    E-mail *
+                </label>
+
+                <input type="email"
+                       id="email"
+                       name="email"
+                       autocomplete="email"
+                       required>
+
+                <label for="telefone">
+                    Telefone / WhatsApp *
+                </label>
+
+                <input type="tel"
+                       id="telefone"
+                       name="telefone"
+                       autocomplete="tel"
+                       placeholder="(96) 99999-9999"
+                       required>
+
+                <label for="instituicao">
+                    Instituição de ensino (opcional)
+                </label>
+
+                <input type="text"
+                       id="instituicao"
+                       name="instituicao"
+                       autocomplete="organization">
+
+                <label for="perfil">
+                    Perfil do participante *
+                </label>
+
+                <select id="perfil"
+                        name="perfil"
+                        required>
+
+                    <option value="">
+                        Selecione seu perfil
+                    </option>
+
+                    <option value="estudante_ensino_medio">
+                        Estudante do Ensino Médio
+                    </option>
+
+                    <option value="estudante_tecnico">
+                        Estudante de Curso Técnico
+                    </option>
+
+                    <option value="estudante_graduacao">
+                        Estudante de Graduação
+                    </option>
+
+                    <option value="estudante_pos_graduacao">
+                        Estudante de Pós-Graduação
+                    </option>
+
+                    <option value="professor">
+                        Professor
+                    </option>
+
+                    <option value="tecnico_administrativo">
+                        Técnico-administrativo
+                    </option>
+
+                    <option value="profissional_tecnologia">
+                        Profissional da área de Tecnologia
+                    </option>
+
+                    <option value="comunidade_externa">
+                        Comunidade externa
+                    </option>
+
+                    <option value="outro">
+                        Outro
+                    </option>
+
+                </select>
+
+                <!-- AVISO DE PRIVACIDADE -->
+
+                <div class="privacidade">
+
+                    <p>
+                        Os dados informados serão utilizados para
+                        inscrição, organização do evento, controle
+                        de frequência e emissão de certificados,
+                        quando aplicável.
+                    </p>
+
+                    <label for="ciencia">
+                        <input type="checkbox"
+                               id="ciencia"
+                               name="ciencia"
+                               required>
+
+                        Declaro estar ciente da finalidade
+                        de utilização dos meus dados.
+                    </label>
+
+                </div>
+
+                <button class="cta"
+                        id="enviar-otp"
+                        type="submit">
+
+                    Enviar código de confirmação
+
+                </button>
+
+            </div>
+
+            <!-- ETAPA 2: CONFIRMAÇÃO DO E-MAIL -->
+
+            <div id="etapa-otp" hidden>
+
+                <h3>Confirmação de e-mail</h3>
+
+                <p>
+                    Informe o código de confirmação enviado
+                    para o seu e-mail.
+                </p>
+
+                <p id="email-confirmacao"></p>
+
+                <label for="codigo-otp">
+                    Código de confirmação *
+                </label>
+
+                <input type="text"
+                       id="codigo-otp"
+                       name="codigo-otp"
+                       inputmode="numeric"
+                       autocomplete="one-time-code"
+                       placeholder="Digite o código recebido">
+
+                <button class="cta"
+                        id="confirmar-inscricao"
+                        type="button">
+
+                    Confirmar inscrição
+
+                </button>
+
+                <button type="button"
+                        id="reenviar-otp">
+
+                    Reenviar código
+
+                </button>
+
+                <button type="button"
+                        id="voltar-dados">
+
+                    Voltar
+
+                </button>
+
+            </div>
+
+            <!-- ETAPA 3: INSCRIÇÃO CONFIRMADA -->
+
+            <div id="etapa-sucesso" hidden>
+
+                <h3>Inscrição confirmada!</h3>
+
+                <p id="mensagem-sucesso"></p>
+
+                <button class="cta"
+                        id="concluir-inscricao"
+                        type="button">
+
+                    Concluir
+
+                </button>
+
+            </div>
+
+            <!-- MENSAGENS DO SISTEMA -->
+
+            <p id="resultado"
+               role="status"
+               aria-live="polite">
+            </p>
+
+        </form>
+
+    </dialog>
+
+</body>
+
+</html>
