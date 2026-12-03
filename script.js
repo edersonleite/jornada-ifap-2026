@@ -746,7 +746,9 @@ campo('confirmar-inscricao').onclick = async () => {
             : 'Nenhuma nova inscrição';
 
         campo('mensagem-sucesso').textContent =
-            data.mensagem;
+            data.novas_inscricoes === 0
+            ? 'Você já tem inscrição confirmada neste minicurso!'
+            : data.mensagem;
 
         mostrarEtapa('sucesso');
 
