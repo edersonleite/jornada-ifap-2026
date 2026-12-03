@@ -201,12 +201,14 @@ function gerarProgramacao() {
             `;
 
             if (a.defesa) {
-                const lista = document.createElement('div');
-                lista.className = 'lista-defesas';
-                lista.style.gridColumn = '1 / -1';
-                lista.textContent = 'Consultando defesas...';
-                row.append(lista);
-                listasDefesas.set(`2026-12-${dia.data.slice(0, 2)}`, lista);
+                const link = document.createElement('a');
+                link.className = 'cta';
+                link.href = `defesas/?dia=${dia.data.slice(0, 2)}`;
+                link.target = '_blank';
+                link.rel = 'noopener noreferrer';
+                link.textContent = 'Inscrever-se para assistir às defesas de TCC';
+                link.style.cssText = 'display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;';
+                row.append(link);
             }
 
             if (a.curso) {
@@ -750,7 +752,7 @@ campo('confirmar-inscricao').onclick = async () => {
 
         mostrarMensagem('');
 
-        await Promise.all([atualizarMinicursos(), atualizarDefesas()]);
+        await atualizarMinicursos();
 
     } catch (erro) {
 
@@ -858,6 +860,4 @@ atualizarMinicursos();
 
 // Atualizacao automatica a cada 60 segundos
 
-atualizarDefesas();
 setInterval(atualizarMinicursos, 60000);
-setInterval(atualizarDefesas, 60000);
