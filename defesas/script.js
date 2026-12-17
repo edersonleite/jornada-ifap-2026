@@ -164,7 +164,7 @@ const clienteSupabase = window.supabase.createClient(
 );
 
 // Inscricoes oficiais: abertura controlada pelo Supabase
-const INSCRICOES_LIBERADAS = true;
+const INSCRICOES_LIBERADAS = false;
 
 let atividadeSelecionada = null;
 let dadosParticipante = null;
